@@ -1,0 +1,27 @@
+target/
+*.class
+*.log
+hs_err_pid*
+
+# Konfigurasi/kredensial lokal
+.env
+.env.*
+*.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+build/
+dist/
+.classpath
+.project
+.settings/
+
+# Tooling lokal (bukan bagian aplikasi)
+.github/modernize/
+
+# OS
+.DS_Store
+Thumbs.db
