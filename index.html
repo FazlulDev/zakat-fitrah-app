@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zakat Fitrah: aplikasi amil untuk Windows</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--grid:#eef0f6;--ink:#161616;--blue:#1e45fb;--lime:#cdf22b}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1030;--grid:#171e48;--ink:#f6f8ff}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:1.05rem/1.6 Figtree,system-ui,sans-serif;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 22px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+h1,h2,h3,.px{font-family:"Pixelify Sans",monospace;line-height:1.1}
+header{text-align:center;padding:3rem 1.25rem 0}
+h1{font-size:clamp(2.6rem,9vw,5rem);margin:0 0 1rem}
+header p{margin:0 auto;max-width:32rem}
+a{color:inherit}
+.btn{display:inline-block;margin:1.5rem 0 .5rem;padding:.8rem 1.5rem;background:var(--blue);color:#fff;font-size:1.3rem;text-decoration:none;box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink)}
+.btn:active{transform:translateY(3px)}
+a:focus-visible{outline:4px dashed var(--blue);outline-offset:8px}
+#mascot{display:block;width:min(15rem,60vw);margin:1.5rem auto -1rem;animation:float 1.2s steps(3) infinite alternate}
+@keyframes float{to{transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){#mascot{animation:none}}
+#hills{display:block;width:100%;height:110px}
+section{background:var(--blue);padding:1rem 1.25rem 3rem}
+.wrap{max-width:60rem;margin:auto}
+.cards{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.card{background:var(--lime);color:#161616;padding:1.25rem;border:4px solid #161616}
+h2{color:#fff;font-size:1.8rem;margin:2.5rem 0 1rem;text-shadow:3px 3px #161616}
+h3{margin:0;font-size:1.5rem}
+.card p{margin:.4rem 0 0}
+</style>
+</head>
+<body>
+<header>
+  <p><a href="https://fazluldev.github.io/">&lt;FzDev&gt; · Aplikasi lainnya</a></p>
+  <h1>Zakat rapi.<br>Amil happy.</h1>
+  <p>Aplikasi Windows untuk mencatat warga, pembayaran, dan pembagian zakat fitrah.</p>
+  <a class="btn px" href="https://github.com/FazlulDev/zakat-fitrah-app/releases/latest">Download untuk Windows</a>
+  <p>Gratis, open source, Windows 64-bit.</p>
+  <svg id="mascot" viewBox="0 0 25 30" shape-rendering="crispEdges" role="img" aria-label="Maskot ketupat pixel"></svg>
+</header>
+<svg id="hills" viewBox="0 0 120 20" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"></svg>
+<section>
+  <div class="wrap">
+    <div class="cards">
+      <div class="card"><h3>Data warga</h3><p>Simpan data warga dan mustahik di satu tempat.</p></div>
+      <div class="card"><h3>Catat zakat</h3><p>Catat pembayaran dan pembagian per periode.</p></div>
+      <div class="card"><h3>Tanpa server</h3><p>Tidak perlu memasang Java atau database.</p></div>
+    </div>
+    <h2>Cara memasang</h2>
+    <div class="card">
+      <ol>
+        <li>Klik tombol download, pilih file berakhiran <b>.exe</b>.</li>
+        <li>Buka filenya. Jika muncul SmartScreen dan file berasal dari halaman ini, pilih <b>More info</b>, lalu <b>Run anyway</b>.</li>
+        <li>Di menu <b>Periode Zakat</b>, buat periode dan jadikan aktif.</li>
+      </ol>
+      <p>Data tersimpan di <b>%APPDATA%\ZakatFitrah</b>. Salin folder itu untuk cadangan.</p>
+      <p>Kode sumber di <a href="https://github.com/FazlulDev/zakat-fitrah-app">GitHub</a>, lisensi MIT.</p>
+    </div>
+  </div>
+</section>
+<script>
+// Ganti tautan tombol dengan tautan langsung ke file rilis terbaru
+function direct(link, repo) {
+  fetch(`https://api.github.com/repos/FazlulDev/${repo}/releases/latest`)
+    .then(r => r.ok ? r.json() : null)
+    .then(rel => {
+      const files = rel ? rel.assets : [];
+      const file = ['.exe', '.msi', '.apk', '.zip']
+        .map(ext => files.find(f => f.name.toLowerCase().endsWith(ext)))
+        .find(Boolean) || files[0];
+      if (file) link.href = file.browser_download_url;
+    })
+    .catch(() => {}); // tetap memakai halaman rilis sebagai cadangan
+}
+direct(document.querySelector('.btn'), 'zakat-fitrah-app');
+
+const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+let k='';
+for(let y=0;y<21;y++)for(let x=0;x<25;x++){
+  const d=Math.abs(x-12)+Math.abs(y-10);
+  if(d<=11) k+=R(x,y,1,1,d>=10?'#161616':((x+y)%6<3)!=((x-y+30)%6<3)?'#a9cc12':'#cdf22b');
+}
+k+=R(7,8,3,4,'#161616')+R(15,8,3,4,'#161616')+R(8,9,1,1,'#fff')+R(16,9,1,1,'#fff')
+ +R(5,12,2,1,'#1e45fb')+R(18,12,2,1,'#1e45fb')+R(10,13,1,1,'#161616')+R(14,13,1,1,'#161616')+R(11,14,3,1,'#161616')
+ +R(10,21,2,6,'#1e45fb')+R(13,21,2,8,'#1e45fb');
+document.getElementById('mascot').innerHTML=k;
+let h='';
+[[ '#cdf22b',[9,7,5,6,9,12,14,13,11,9]],['#1e45fb',[15,14,16,17,15,14,16,15,13,14]]].forEach(([c,t])=>{
+  for(let x=0;x<120;x+=2){const y=t[(x/2)%t.length];h+=R(x,y,2.1,20-y,c)}
+});
+document.getElementById('hills').innerHTML=h;
+</script>
+</body>
+</html>
