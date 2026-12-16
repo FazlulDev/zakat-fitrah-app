@@ -1,87 +1,93 @@
 # Sistem Informasi Pengelolaan Zakat Fitrah
 
 Aplikasi desktop untuk membantu amil zakat (lingkungan perumahan/masjid/gampong)
-mendata warga, mencatat pembayaran zakat fitrah, memantau status, mengelola
-distribusi ke mustahik, dan membuat laporan.
+mendata warga, mencatat pembayaran zakat fitrah, memantau status, dan
+mengelola distribusi ke mustahik.
 
-**Stack:** Java 17 + Swing (FlatLaf) + JFreeChart + H2 / MySQL (JDBC) + Maven
+**Stack:** Java Swing + H2 / MySQL (JDBC) + PDFBox + Maven
 
 ---
 
 ## Unduh & Pakai di Windows
 
 1. Buka halaman **Releases** repository ini, lalu unduh file `ZakatFitrah-*.exe`
-   (installer Windows, sudah menyertakan Java Runtime).
-2. Jalankan installer, lalu buka aplikasi dari menu Start / shortcut desktop.
+   (installer Windows 64-bit, sudah menyertakan Java Runtime).
+2. Jalankan installer. Jika muncul SmartScreen, pilih **More info → Run anyway**.
 3. Tidak perlu memasang Java, XAMPP, atau MySQL. Data tersimpan otomatis di
    `%APPDATA%\ZakatFitrah` (salin folder ini untuk backup).
 
 Opsional memakai MySQL: import `database/schema.sql`, lalu atur `DB_HOST`
 (dan bila perlu `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
 
-> Ingin menjalankan dari source? Lihat bagian **Build & jalankan** di bawah.
-
-Tampilan menggunakan tema **Modern Islamic Fintech Administration**: sidebar
-grup menu, header halaman, kartu statistik, badge status, tabel modern, dialog
-form dengan validasi inline, serta grafik dashboard yang membaca data asli.
+Build dari source: butuh JDK 21 dan Maven, lalu `mvn clean package`.
 
 ---
 
-## Status Pembangunan
+## ✅ Status: SELESAI (Semua Tahap)
 
 - [x] Tahap 1 — Struktur project Maven + Database schema + Koneksi DB
-- [x] Tahap 2 — Model classes (`Warga`, `Periode`, `Pembayaran`, `Mustahik`, `Distribusi`)
-- [x] Tahap 3 — DAO classes (CRUD + monitoring)
-- [x] Tahap 4 — GUI Main Frame & Menu (tab per modul)
-- [x] Tahap 5 — Modul Kelola Data Warga (F01)
-- [x] Tahap 6 — Modul Kelola Periode Zakat (F02)
-- [x] Tahap 7 — Modul Pembayaran (F03) & Monitoring (F04)
-- [x] Tahap 8 — Modul Mustahik (F05) & Distribusi (F06)
-- [x] Tahap 9 — Laporan & Cetak (F07, F08)
+- [x] Tahap 2 — Model classes (Warga, Periode, Pembayaran, Mustahik, Distribusi + 4 enum)
+- [x] Tahap 3 — DAO classes (CRUD semua entitas)
+- [x] Tahap 4 — GUI Main Frame & Menu (sidebar navigasi + Dashboard)
+- [x] Tahap 5 — F01 Kelola Data Warga
+- [x] Tahap 6 — F02 Kelola Periode Zakat
+- [x] Tahap 7 — F03 Pencatatan Pembayaran + F04 Monitoring
+- [x] Tahap 8 — F05 Data Mustahik + F06 Distribusi Zakat
+- [x] Tahap 9 — F07 Laporan Pembayaran + F08 Laporan Distribusi
 
 ---
 
-## Menjalankan dari source
+## Persiapan & Menjalankan
 
-Butuh JDK 17+ dan Maven.
+### 1. Pastikan XAMPP berjalan
+Buka XAMPP Control Panel → start **Apache** dan **MySQL**.
 
-### Build & jalankan
+### 2. Import database
+Buka **phpMyAdmin** (`http://localhost/phpmyadmin`) lalu import file:
+```
+database/schema.sql
+```
+Atau via terminal:
+```bash
+mysql -u root < database/schema.sql
+```
+Ini membuat database `db_zakat_fitrah` beserta 6 tabel dan seed data awal.
+
+> **Sudah punya database dari schema lama?** Tidak perlu import ulang. Saat aplikasi dibuka,
+> `SkemaDatabase` otomatis menambahkan kolom/tabel yang kurang (`warga.blok`, `mustahik.id_warga`,
+> status `Belum Lunas`, tabel `pengaturan_lembaga`) tanpa menghapus data. Pastikan user MySQL punya hak `ALTER`/`CREATE`.
+> Warga lama akan berblok `-`; ubah lewat menu Data Warga.
+
+### 3. Buka project di IDE
+- **NetBeans:** File → Open Project → pilih folder `zakat-fitrah-app`
+- **VS Code / IntelliJ:** Open folder (Maven project dikenali otomatis)
+
+### 4. Jalankan
 ```bash
 mvn clean compile exec:java
 ```
-
-Atau buat jar yang bisa dijalankan langsung:
+Atau build jar siap pakai:
 ```bash
 mvn clean package
 java -jar target/zakat-fitrah-app.jar
 ```
 
-### Membuka di NetBeans
-File → Open Project → pilih folder `zakat-fitrah-app` (NetBeans mengenali
-project Maven otomatis).
-
 ---
 
-## Fitur
+## Fitur Lengkap
 
-| Modul | Keterangan |
-|-------|------------|
-| **Dashboard** | Sambutan periode aktif, 10 kartu statistik, grafik status pembayaran & distribusi per asnaf (JFreeChart), dan 6 aktivitas pembayaran terbaru |
-| **Data Warga** | Statistik KK/jiwa, cari, tambah/edit/hapus warga (no rumah, kepala keluarga, jumlah anggota, alamat, no HP) |
-| **Periode Zakat** | Banner periode berjalan, badge status, tambah/edit/hapus, dan penetapan satu periode aktif |
-| **Pembayaran** | Ringkasan lunas/belum, filter periode, cari, filter **hanya belum bayar**, serta form pembayaran beras/uang |
-| **Mustahik** | Statistik mustahik, filter kategori asnaf, cari, tambah/edit/hapus |
-| **Distribusi** | Ringkasan terkumpul vs tersalur, sisa beras/uang, dan pencatatan penyaluran per mustahik |
-| **Laporan** | Statistik terkumpul/tersalur, sisa zakat, pratinjau laporan; cetak (termasuk *Print to PDF*) atau simpan `.txt` |
-
-Seluruh angka pada dashboard, kartu statistik, dan grafik berasal dari database;
-tidak ada data contoh atau statistik palsu.
-
-### Catatan input angka dan tanggal
-- Angka memakai format Indonesia: `2,5` atau `45000` (titik = pemisah ribuan).
-- Tanggal memakai format `yyyy-MM-dd`, contoh `2026-03-20`.
-- Satu warga hanya boleh punya satu catatan pembayaran per periode (dijaga
-  oleh constraint database dan validasi aplikasi).
+| Menu | Fitur |
+|------|-------|
+| Dashboard | Kartu statistik + 6 grafik: status pembayaran (donat), status per blok, tren pembayaran harian, penyaluran per kategori, beras & uang terkumpul vs tersalur |
+| Data Warga | Tambah, ubah, hapus, cari warga |
+| Periode Zakat | Tambah periode tahunan, set periode aktif |
+| Pembayaran | Cari warga → catat pembayaran (beras/uang/kombinasi) → status jadi Lunas |
+| Monitoring | Lihat status semua warga, filter Lunas/Belum Lunas/Belum Bayar, cari nama/no. rumah |
+| Data Mustahik | Tambah, ubah, hapus penerima zakat (Fakir, Miskin, Muallaf, Fisabilillah, Ibnu Sabil) |
+| Distribusi | Catat penyaluran zakat ke mustahik per periode |
+| Lap. Pembayaran | Tabel laporan + Cetak (print dialog) + Export CSV |
+| Lap. Distribusi | Tabel laporan + Cetak (print dialog) + Export CSV + Export PDF |
+| Pengaturan Laporan | Nama lembaga, alamat, logo, catatan, ketua & bendahara untuk kop dan tanda tangan semua laporan |
 
 ---
 
@@ -91,29 +97,37 @@ tidak ada data contoh atau statistik palsu.
 zakat-fitrah-app/
 ├── pom.xml
 ├── database/
-│   ├── schema.sql
-│   └── migration_v2_mustahik.sql
-├── src/main/resources/icons/          ikon SVG (nav, aksi, statistik)
+│   └── schema.sql
 └── src/main/java/com/amilzakat/zakatfitrah/
     ├── Main.java
-    ├── model/      Warga, Periode, Pembayaran, Mustahik, Distribusi
-    ├── dao/        WargaDAO, PeriodeDAO, PembayaranDAO, MustahikDAO, DistribusiDAO
-    ├── ui/         MainFrame, Sidebar, ModulePanel, DashboardPanel,
-    │               WargaPanel, PeriodePanel, PembayaranPanel,
-    │               MustahikPanel, DistribusiPanel, LaporanPanel,
-    │               UIUtils, Refreshable
-    │   └── theme/  Theme, Components, RoundedPanel, StatCard, TableCard,
-    │               BadgeRenderer, FormDialog, Icons
-    └── util/       DatabaseConnection, AppConstants
+    ├── model/
+    │   ├── Warga.java
+    │   ├── Periode.java
+    │   ├── Pembayaran.java
+    │   ├── Mustahik.java
+    │   ├── Distribusi.java
+    │   ├── StatusPeriode.java
+    │   ├── StatusPembayaran.java
+    │   ├── MetodePembayaran.java
+    │   └── KategoriMustahik.java
+    ├── dao/
+    │   ├── WargaDAO.java
+    │   ├── PeriodeDAO.java
+    │   ├── PembayaranDAO.java
+    │   ├── MustahikDAO.java
+    │   └── DistribusiDAO.java
+    ├── ui/
+    │   ├── MainFrame.java
+    │   ├── DashboardPanel.java
+    │   ├── WargaPanel.java
+    │   ├── PeriodePanel.java
+    │   ├── PembayaranPanel.java
+    │   ├── MonitoringPanel.java
+    │   ├── MustahikPanel.java
+    │   ├── DistribusiPanel.java
+    │   ├── LaporanPembayaranPanel.java
+    │   ├── LaporanDistribusiPanel.java
+    │   └── PlaceholderPanel.java
+    └── util/
+        └── DatabaseConnection.java
 ```
-
-## Catatan desain
-
-- **FlatLaf** sebagai Look and Feel modern, dengan token warna emerald/gold,
-  tipografi Plus Jakarta Sans → Inter → Segoe UI (fallback otomatis).
-- **Komponen reusable** di `ui/theme` sehingga semua halaman memakai kartu,
-  tombol, badge, tabel, empty state, dan dialog yang sama.
-- **JFreeChart** hanya dipakai untuk grafik dashboard dan selalu memakai data
-  periode aktif dari database.
-- Navigasi memakai sidebar dengan grup menu; satu panel dimuat ulang setiap kali
-  dipilih agar data selalu segar.

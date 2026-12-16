@@ -6,7 +6,7 @@
 
     <groupId>com.amilzakat</groupId>
     <artifactId>zakat-fitrah-app</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
 
     <name>Sistem Informasi Pengelolaan Zakat Fitrah</name>
@@ -21,20 +21,13 @@
     </licenses>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <mainClass>com.amilzakat.zakatfitrah.Main</mainClass>
     </properties>
 
     <dependencies>
-        <!-- MySQL JDBC Driver -->
-        <dependency>
-            <groupId>mysql</groupId>
-            <artifactId>mysql-connector-java</artifactId>
-            <version>8.0.33</version>
-        </dependency>
-
         <!-- Database bawaan, tanpa instalasi server -->
         <dependency>
             <groupId>com.h2database</groupId>
@@ -42,23 +35,18 @@
             <version>2.2.224</version>
         </dependency>
 
-        <!-- Modern Look and Feel (FlatLaf) + SVG icon support -->
+        <!-- MySQL JDBC Driver (opsional, dipakai jika DB_HOST diisi) -->
         <dependency>
-            <groupId>com.formdev</groupId>
-            <artifactId>flatlaf</artifactId>
-            <version>3.4.1</version>
-        </dependency>
-        <dependency>
-            <groupId>com.formdev</groupId>
-            <artifactId>flatlaf-extras</artifactId>
-            <version>3.4.1</version>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>8.0.33</version>
         </dependency>
 
-        <!-- Grafik dashboard (memakai data asli database) -->
+        <!-- Apache PDFBox dipakai untuk export laporan ke PDF -->
         <dependency>
-            <groupId>org.jfree</groupId>
-            <artifactId>jfreechart</artifactId>
-            <version>1.5.4</version>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>2.0.29</version>
         </dependency>
     </dependencies>
 
