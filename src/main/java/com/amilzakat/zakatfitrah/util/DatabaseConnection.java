@@ -9,6 +9,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
@@ -81,6 +83,13 @@ public class DatabaseConnection {
         return connection;
     }
 
+    private static void jalankanSkrip(Connection db, String resource) throws SQLException, IOException {
+        try (InputStream in = DatabaseConnection.class.getResourceAsStream(resource);
+             Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+            RunScript.execute(db, reader);
+        }
+    }
+
     private static Connection openEmbedded() throws SQLException {
         String base = System.getenv("APPDATA");
         if (base == null || base.isEmpty()) {
@@ -90,9 +99,16 @@ public class DatabaseConnection {
                 .replace('\\', '/');
         Connection db = DriverManager.getConnection(
                 "jdbc:h2:file:" + file + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;IGNORECASE=TRUE", "sa", "");
-        try (InputStream in = DatabaseConnection.class.getResourceAsStream("/schema-h2.sql");
-             Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-            RunScript.execute(db, reader);
+        try {
+            jalankanSkrip(db, "/schema-h2.sql");
+            // Database dari versi 1.0.x belum punya kolom blok: naikkan strukturnya.
+            try (Statement st = db.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM information_schema.columns "
+                         + "WHERE LOWER(table_name) = 'warga' AND LOWER(column_name) = 'blok'")) {
+                if (rs.next() && rs.getInt(1) == 0) {
+                    jalankanSkrip(db, "/upgrade-h2.sql");
+                }
+            }
         } catch (IOException e) {
             db.close();
             throw new SQLException("Gagal membaca skema database.", e);
